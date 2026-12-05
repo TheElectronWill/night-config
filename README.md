@@ -71,4 +71,4 @@ Older versions of Android (before Android Oreo) didn't provide the packages `jav
 To attempt to mitigate these issues, I made a special version of each modules, suffixed with `_android`, that you could use instead of the regular modules.
 
 These old `_android` modules are deprecated and will no longer receive updates.
-The maintainance burden of these modules is not worth it, and these versions of Android have reached end of life since several years already.
+The maintenance burden of these modules is not worth it, and these versions of Android have reached end of life since several years already.
