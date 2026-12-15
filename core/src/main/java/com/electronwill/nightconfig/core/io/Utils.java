@@ -62,7 +62,7 @@ public final class Utils {
 		long value = 0, coefficient = 1;
 		char[] array = chars.chars;
 		for (int i = chars.limit - 1; i >= offset; i--) {
-			int digitValue = Character.digit(array[i], base);
+			int digitValue = asciiDigit(array[i], base);
 			if (digitValue == -1) {//invalid digit in the specified base
 				throw new ParsingException("Invalid integer: " + chars);
 			}
@@ -70,6 +70,25 @@ public final class Utils {
 			coefficient *= base;
 		}
 		return negative ? -value : value;
+	}
+
+	/**
+	 * Like {@link Character#digit(char, int)}, but only accepts the ASCII characters 0-9, a-z and A-Z.
+	 * {@code Character.digit} also accepts digits of other scripts, such as the arabic-indic digits,
+	 * and fullwidth letters.
+	 */
+	private static int asciiDigit(char c, int base) {
+		int value;
+		if (c >= '0' && c <= '9') {
+			value = c - '0';
+		} else if (c >= 'a' && c <= 'z') {
+			value = c - 'a' + 10;
+		} else if (c >= 'A' && c <= 'Z') {
+			value = c - 'A' + 10;
+		} else {
+			return -1;
+		}
+		return value < base ? value : -1;
 	}
 
 	/**
