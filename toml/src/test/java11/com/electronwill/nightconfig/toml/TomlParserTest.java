@@ -151,6 +151,25 @@ public class TomlParserTest {
 	}
 
 	@Test
+	public void rejectNonAsciiDigits() {
+		// ARABIC-INDIC DIGIT ZERO and FULLWIDTH DIGIT ONE are digits for Character.digit,
+		// but TOML only allows 0-9.
+		String[] invalid = {
+			"a = 1\u0660",
+			"a = +\u0660",
+			"a = 1_0\u0660",
+			"a = 0x\uFF11",
+			"a = 1.\u0660",
+			"a = 1e\u0660",
+			"a = 1979-0\u0665-27",
+			"a = \"\\u00\u0660\u0660\"",
+		};
+		for (String toml : invalid) {
+			assertThrows(ParsingException.class, () -> new TomlParser().parse(toml), toml);
+		}
+	}
+
+	@Test
 	public void readInvalidString() {
 		assertThrows(ParsingException.class, this::testAlreadyDefinedTable);
 		assertThrows(ParsingException.class, this::testAlreadyDefinedTable2);
