@@ -1,4 +1,7 @@
-![Night Config](logo.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logo-dark.png">
+  <img alt="Night Config" src="logo.png">
+</picture>
 
 [![Maven Central](https://img.shields.io/maven-central/v/com.electronwill.night-config/core.svg)](https://central.sonatype.com/search?q=g%3Acom.electronwill.night-config)
 [![javadoc](https://javadoc.io/badge2/com.electronwill.night-config/core/javadoc.svg)](https://javadoc.io/doc/com.electronwill.night-config/core)
