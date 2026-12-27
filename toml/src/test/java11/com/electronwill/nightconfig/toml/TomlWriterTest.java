@@ -4,6 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertLinesMatch;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -87,6 +91,29 @@ public class TomlWriterTest {
 		assertEquals(expected, result);
 
 		var reparsed = TomlFormat.instance().createParser().parse(expected);
+		assertEquals(config, reparsed);
+	}
+
+	@Test
+	public void fractionalSeconds() {
+		var config = TomlFormat.newConfig(LinkedHashMap::new);
+		config.set("a", LocalTime.of(5, 32, 0, 105_000_000));
+		config.set("b", LocalDateTime.of(2024, 1, 2, 5, 32, 0, 1_002_003));
+		config.set("c", OffsetDateTime.of(2024, 1, 2, 5, 32, 0, 100_200_300, ZoneOffset.UTC));
+		config.set("d", LocalTime.of(5, 32, 0, 500_000_000));
+		config.set("e", LocalTime.of(5, 32, 0, 10));
+
+		var result = writerWithoutIndentation().writeToString(config);
+		var expected = join("a = 05:32:00.105",
+			"b = 2024-01-02T05:32:00.001002003",
+			"c = 2024-01-02T05:32:00.1002003Z",
+			"d = 05:32:00.5",
+			"e = 05:32:00.00000001",
+			""
+		);
+		assertEquals(expected, result);
+
+		var reparsed = TomlFormat.instance().createParser().parse(result);
 		assertEquals(config, reparsed);
 	}
 
