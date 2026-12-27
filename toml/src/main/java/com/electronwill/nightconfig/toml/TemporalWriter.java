@@ -75,10 +75,9 @@ final class TemporalWriter {
 		for (int i = length; i < numberOfDigits; i++) {
 			output.write('0');
 		}
-		for (int i = length - 1; i >= 1; i--) {
-			if (str.charAt(i) == '0') {
-				length--;
-			}
+		// only remove the zeros at the end
+		while (length > 1 && str.charAt(length - 1) == '0') {
+			length--;
 		}
 		output.write(str, 0, length);
 	}
