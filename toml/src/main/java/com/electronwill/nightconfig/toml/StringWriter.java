@@ -34,7 +34,7 @@ final class StringWriter {
 				char c = chars[i];
 				switch (c) {
 					case '\"': {
-						if ((i+1 == chars.length && !it.hasNext()) || ((i+1 < chars.length && chars[i+1] == '\"') && (i+2 < chars.length && chars[i+2] == '\"') && (i+3 < chars.length))) {
+						if ((i+1 == chars.length && !it.hasNext()) || ((i+1 < chars.length && chars[i+1] == '\"') && (i+2 < chars.length && chars[i+2] == '\"') && (i+3 < chars.length || it.hasNext()))) {
 							output.write(ESCAPED_QUOTE);
 						} else {
 							output.write(c);
