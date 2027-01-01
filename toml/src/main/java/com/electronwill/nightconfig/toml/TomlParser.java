@@ -39,6 +39,21 @@ public final class TomlParser implements ConfigParser<CommentedConfig> {
 		inlineTables.clear();
 	}
 
+	// Arrays and inline tables are parsed recursively: limit them to avoid a StackOverflowError
+	private static final int MAX_NESTING_DEPTH = 512;
+	private int nestingDepth;
+
+	void enterNestedValue() {
+		if (++nestingDepth > MAX_NESTING_DEPTH) {
+			throw new ParsingException(
+					"Too many nested arrays and inline tables (more than " + MAX_NESTING_DEPTH + ")");
+		}
+	}
+
+	void exitNestedValue() {
+		nestingDepth--;
+	}
+
 	// --- Parser's methods ---
 	@Override
 	public CommentedConfig parse(Reader reader) {
@@ -57,6 +72,7 @@ public final class TomlParser implements ConfigParser<CommentedConfig> {
 	@SuppressWarnings("unchecked")
 	private <T extends Config> T parse(CharacterInput input, T destination, ParsingMode parsingMode) {
 		this.parsingMode = parsingMode;
+		this.nestingDepth = 0;
 		parsingMode.prepareParsing(destination);
 		CommentedConfig commentedConfig = CommentedConfig.fake(destination);
 		CommentedConfig rootTable = TableParser.parseNormal(input, this, commentedConfig);

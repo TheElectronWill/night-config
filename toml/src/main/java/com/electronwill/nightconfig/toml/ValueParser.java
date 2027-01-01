@@ -32,9 +32,15 @@ final class ValueParser {
 	static Object parse(CharacterInput input, char firstChar, TomlParser parser, CommentedConfig parentConfig) {
 		switch (firstChar) {
 			case '{':
-				return TableParser.parseInline(input, parser, parentConfig.createSubConfig());
+				parser.enterNestedValue();
+				Object table = TableParser.parseInline(input, parser, parentConfig.createSubConfig());
+				parser.exitNestedValue();
+				return table;
 			case '[':
-				return ArrayParser.parse(input, parser, parentConfig);
+				parser.enterNestedValue();
+				Object array = ArrayParser.parse(input, parser, parentConfig);
+				parser.exitNestedValue();
+				return array;
 			case '\'':
 				if (input.peek() == '\'' && input.peek(1) == '\'') {
 					input.skipPeeks();// Don't include the opening quotes in the String
